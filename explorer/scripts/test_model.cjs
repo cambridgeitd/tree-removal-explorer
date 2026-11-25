@@ -5,16 +5,19 @@ const M=require('../model.js');
 const D=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/trees.json'),'utf8'));
 const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/geography.json'),'utf8'));
 const all=M.filter(D.permits,{records:'all'});
-assert.deepEqual(M.summarize(all),{permits:2235,trees:1861,unknown:1194,mapped:2232});
-assert.equal(D.permits.reduce((s,p)=>s+p.trees.filter(t=>t.itemized).length,0),990);
-// Independently known Cartesian join: 26 removed rows x 66 replacement rows.
+assert.equal(D.snapshot,'2026-11-25');
+assert.equal(D.summary.conflicting_removed_rows,0);
+assert.deepEqual(M.summarize(all),{permits:2254,trees:2553,unknown:780,mapped:2251});
+assert.equal(D.permits.reduce((s,p)=>s+p.trees.filter(t=>t.itemized).length,0),2543);
+// Removals-only snapshot: 26 removed trees at 165 Brattle St without replacement-row fanout.
 const large=D.permits.find(p=>p.id==='1164508');
 assert.ok(large);assert.equal(large.trees.filter(t=>t.itemized).length,26);
-assert.equal(large.replacement_items.length,66);
+assert.equal(large.replacements,66);
+assert.equal(large.replacement_items.length,0);
 for(const [key,fc] of Object.entries(G)){
   const areas=M.aggregate(all,fc.features,key,'permits','total');
   const values=[...areas.values()];
-  assert.equal(values.reduce((s,a)=>s+a.permits,0),2232,key);
+  assert.equal(values.reduce((s,a)=>s+a.permits,0),2251,key);
   assert.equal(values.reduce((s,a)=>s+a.trees,0),all.filter(p=>p.areas[key]).reduce((s,p)=>s+p.selectedTrees,0),key);
   assert.equal(values.reduce((s,a)=>s+a.unknown,0),all.filter(p=>p.areas[key]&&p.selectedUnknown).length,key);
   for(const a of values){
@@ -24,8 +27,8 @@ for(const [key,fc] of Object.entries(G)){
   const density=M.aggregate(all,fc.features,key,'trees','density');
   for(const a of density.values())assert.equal(a.value,a.feature.properties.acres>0?a.trees/a.feature.properties.acres*100:null);
 }
-assert.equal(M.filter(D.permits,{records:'all',year:'2026'}).length,209);
-assert.equal(M.filter(D.permits,{records:'all',year:'2026'},{ignoreYear:true}).length,2235);
+assert.equal(M.filter(D.permits,{records:'all',year:'2026'}).length,228);
+assert.equal(M.filter(D.permits,{records:'all',year:'2026'},{ignoreYear:true}).length,2254);
 assert.equal(M.filter(D.permits,{search:'zzzxq_nomatch'}).length,0);
 const norway=M.filter(D.permits,{species:'Norway Maple',dbh:'24'});
 assert.ok(norway.length);
@@ -38,15 +41,18 @@ assert.ok(M.csv([unknown]).includes('"false","false"'));
 assert.ok(M.csv(all).includes('"-71.'));
 assert.ok(!M.csv(all).includes('"\'-71.'));
 assert.equal(M.summarize([]).permits,0);
-console.log('PASS: source totals, join deduplication, all four geographic reconciliations, area drill-downs, density, year/date/species/diameter filters, empty state, and CSV scope.');
+// HTML markup and non-breaking spaces are stripped cleanly from locations and descriptions.
+assert.equal(D.permits.flatMap(p=>p.trees).filter(t=>/<[a-zA-Z/]|&[a-zA-Z#0-9]+;|\u00a0/.test(t.location||'')).length,0);
+assert.equal(D.permits.filter(p=>/<[a-zA-Z/]|&[a-zA-Z#0-9]+;|\u00a0/.test(p.description||'')).length,0);
+console.log('PASS: source totals, removals-only snapshot, HTML stripping, all four geographic reconciliations, area drill-downs, density, year/date/species/diameter filters, empty state, and CSV scope.');
 
-// Tree-first regressions: exact unique source identity, one entry per point/card,
+// Tree-first regressions: exact unique OpenGov entryID identity, one entry per point/card,
 // species searches must not bring along unrelated trees on the same permit.
 const individual=M.filter(D.permits,{});
-assert.deepEqual(M.summarize(individual),{permits:782,trees:990,unknown:0,mapped:782});
+assert.deepEqual(M.summarize(individual),{permits:1474,trees:2543,unknown:0,mapped:1474});
 const trees=M.entries(individual);
-assert.equal(trees.length,990);
-assert.equal(new Set(trees.map(t=>t.key)).size,990);
+assert.equal(trees.length,2543);
+assert.equal(new Set(trees.map(t=>t.key)).size,2543);
 assert.ok(trees.every(t=>t.tree.itemized&&t.tree.count===1));
 const brattle=M.entries(M.filter(D.permits,{search:'165 Brattle St'}));
 assert.equal(brattle.filter(t=>t.id==='1164508').length,26);
@@ -55,19 +61,21 @@ assert.ok(searchMaple.length>0);
 assert.ok(searchMaple.every(t=>t.tree.species==='Amur Maple'));
 for(const [key,fc] of Object.entries(G)){
  const totals=[...M.aggregate(individual,fc.features,key,'trees','total').values()];
- assert.equal(totals.reduce((s,a)=>s+a.trees,0),990);
+ assert.equal(totals.reduce((s,a)=>s+a.trees,0),2543);
 }
-assert.equal(M.csv(individual).split('\r\n').length,991);
+assert.equal(M.csv(individual).split('\r\n').length,2544);
 assert.equal(M.filter(D.permits,{year:'2020'}).length,0);
-assert.ok(M.filter(D.permits,{year:'2020',records:'all'}).length>0);
-assert.equal(M.entries(all).filter(e=>!e.tree.itemized).reduce((s,e)=>s+(e.tree.count??0),0),871);
-console.log('PASS: default 990 tree cards/points, 782 associated permits, 26 (not 1716) Brattle tree entries, tree-specific search, tree totals in all four geographies, 990-row export, explicit grouped-record coverage.');
+assert.equal(M.filter(D.permits,{year:'2020',records:'all'}).length,305);
+assert.deepEqual(M.summarize(M.filter(D.permits,{year:'2021'})),{permits:146,trees:257,unknown:0,mapped:146});
+assert.deepEqual(M.summarize(M.filter(D.permits,{year:'2023'})),{permits:264,trees:400,unknown:0,mapped:264});
+assert.equal(M.entries(all).filter(e=>!e.tree.itemized).reduce((s,e)=>s+(e.tree.count??0),0),10);
+console.log('PASS: 2,543 tree cards/points, 1,474 associated permits, 2021-2026 coverage, 26 Brattle tree entries, tree-specific search, tree totals in all four geographies, 2,543-row export, explicit grouped-record coverage.');
 
 // Source permit fields are independent answers, including explicit missingness.
-for(const [key,counts] of Object.entries({specialCircumstances:{Yes:1090,No:368,'Not recorded':777},replacementTree:{Yes:1,No:1458,'Not recorded':776}})){
+for(const [key,counts] of Object.entries({specialCircumstances:{Yes:1106,No:370,'Not recorded':778},replacementTree:{Yes:2,No:1476,'Not recorded':776}})){
   for(const [value,count] of Object.entries(counts))assert.equal(M.filter(D.permits,{records:'all',[key]:value}).length,count,`${key}: ${value}`);
 }
-assert.equal(M.filter(D.permits,{records:'all',reason:'Tree can no longer be maintained.'}).length,287);
+assert.equal(M.filter(D.permits,{records:'all',reason:'Tree can no longer be maintained.'}).length,301);
 assert.equal(M.filter(D.permits,{records:'all',reason:'Not recorded'}).length,1679);
 const range=M.periodRange(30,new Date('2026-11-03T16:00:00Z'));
 assert.deepEqual(range,{start:'2026-10-05',end:'2026-11-03'});
@@ -77,5 +85,35 @@ assert.deepEqual(M.filter(fixture,{...range,specialCircumstances:'Yes',reason:'O
 assert.deepEqual(M.filter(fixture,{...range,replacementTree:'Not recorded'}).map(p=>p.id),['1']);
 assert.deepEqual(M.filter(fixture,{...range,replacementTree:'No'}).map(p=>p.id),['2']);
 assert.equal(M.filter(fixture,{...range,specialCircumstances:'No'}).length,0);
-assert.ok(M.csv(M.filter(fixture,range)).includes('"special_circumstances","reason_for_removal","replacement_tree","reason_description"'));
-console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, and exported filter fields.');
+assert.ok(M.csv(M.filter(fixture,range)).includes('"special_circumstances","reason_for_removal","replacement_tree","reason_description","applicant_name","removal_company_name","planting_company_name"'));
+assert.ok(M.csv(M.filter(fixture,range)).includes('"tree_row","species","species_raw","dbh_inches"'));
+// Applicant and contractor fields present in trees.json and CSV export.
+assert.ok(D.permits.every(p=>typeof p.applicant==='string'&&typeof p.removalCompany==='string'&&typeof p.plantingCompany==='string'));
+assert.equal(D.permits.filter(p=>p.applicant).length,2245);
+assert.equal(D.permits.filter(p=>p.removalCompany).length,2254);
+assert.equal(D.permits.filter(p=>p.plantingCompany).length,191);
+const withPlanting=M.filter(D.permits,{records:'all',search:'1235874'});
+assert.equal(withPlanting.length,1);
+assert.ok(M.csv(withPlanting).includes('"Trumbull Barrett","Barrett Tree Service East","JR Landscaping"'));
+// Transparent species normalization regressions: canonical list, raw preservation, no tag/case noise.
+assert.equal(D.summary.distinct_species,155);
+assert.equal(D.summary.distinct_species_raw,391);
+assert.equal(D.summary.normalized_species_rows,879);
+assert.deepEqual(D.summary.unmapped_species,[]);
+const itemizedTrees=D.permits.flatMap(p=>p.trees.filter(t=>t.itemized));
+assert.ok(itemizedTrees.every(t=>typeof t.species_raw==='string'&&t.species_raw.length>0));
+const distinctSpecies=[...new Set(itemizedTrees.map(t=>t.species))];
+assert.equal(distinctSpecies.length,155);
+assert.equal(new Set(distinctSpecies.map(s=>s.toLowerCase())).size,distinctSpecies.length);
+assert.ok(distinctSpecies.every(s=>!/^\d+\s*-|\d+\/\d+$|\(at\s+|^Tree\s+[A-Z],/i.test(s)));
+for(const typo of ['Japanese Mape','Gingko','Alegheny Serviceberry','Unkown','Tree Of Heaven','Mulberry Sp'])assert.ok(!distinctSpecies.includes(typo),typo);
+for(const [raw,expected] of [['1598 - Cornus florida - Flowering Dogwood','Flowering Dogwood'],['Japanese Mape','Japanese Maple'],['Adh','Ash (unspecified)'],['Bradford Pear','Callery Pear'],['Zelkova','Japanese Zelkova'],['Ash-Green Fraxinus pennsylvanica 1071/346','Green Ash']]){
+  const match=itemizedTrees.find(t=>t.species_raw===raw);
+  assert.ok(match,`missing raw species ${raw}`);
+  assert.equal(match.species,expected,raw);
+}
+const bradfordSearch=M.entries(M.filter(D.permits,{search:'Bradford Pear'}));
+assert.equal(bradfordSearch.length,2);
+assert.ok(bradfordSearch.every(e=>e.tree.species==='Callery Pear'&&e.tree.species_raw==='Bradford Pear'));
+assert.ok(M.csv(M.filter(D.permits,{search:'Bradford Pear'})).includes('"Callery Pear","Bradford Pear"'));
+console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, transparent species normalization, and exported filter fields.');

@@ -21,6 +21,7 @@
 !/explorer/start.ps1
 !/explorer/README.md
 !/explorer/scripts/
+/explorer/scripts/export_milo_snapshot.py
 !/explorer/vendor/
 !/explorer/data/
 

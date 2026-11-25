@@ -24,7 +24,7 @@
       const matches = p.trees.filter(t => (state.records === 'all' || t.itemized) &&
           (!state.species || t.species === state.species) &&
           (!state.dbh || (t.dbh !== null && t.dbh >= Number(state.dbh))) &&
-          (!query || [p.address, p.id, p.category, p.reason, t.species, t.scientific, t.location].join(' ').toLocaleLowerCase().includes(query)));
+          (!query || [p.address, p.id, p.category, p.reason, t.species, t.species_raw, t.scientific, t.location].join(' ').toLocaleLowerCase().includes(query)));
       if (!matches.length) return [];
       return [{...p, matches, selectedTrees: matches.reduce((s,t)=>s+(t.count ?? 0),0),
         selectedUnknown: matches.some(t=>t.count === null)}];
@@ -46,8 +46,8 @@
     return areas;
   }
   function csv(permits) {
-    const rows = [['permit_id','issue_date','address','neighborhood','category','special_circumstances','reason_for_removal','replacement_tree','reason_description','status','tree_row','species','dbh_inches','recorded_removals','count_known','itemized','latitude','longitude']];
-    for(const p of permits)for(const t of p.matches)rows.push([p.id,p.date,p.address,p.neighborhood,p.category,p.specialCircumstances,p.reason,p.replacementTree,p.description,p.status,t.row,t.species,t.dbh,t.count,t.count!==null,t.itemized,p.lat,p.lng]);
+    const rows = [['permit_id','issue_date','address','neighborhood','category','special_circumstances','reason_for_removal','replacement_tree','reason_description','applicant_name','removal_company_name','planting_company_name','status','tree_row','species','species_raw','dbh_inches','recorded_removals','count_known','itemized','latitude','longitude']];
+    for(const p of permits)for(const t of p.matches)rows.push([p.id,p.date,p.address,p.neighborhood,p.category,p.specialCircumstances,p.reason,p.replacementTree,p.description,p.applicant??'',p.removalCompany??'',p.plantingCompany??'',p.status,t.row,t.species,t.species_raw??'',t.dbh,t.count,t.count!==null,t.itemized,p.lat,p.lng]);
     const cell=v=>{let s=v==null?'':String(v);if(typeof v==='string'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
     return '\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
   }

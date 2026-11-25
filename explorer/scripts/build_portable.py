@@ -37,7 +37,7 @@ def inline_script(match):
 
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
 html = html.replace('Separate local prototype. The original viewer is available <a href="../index.html">here</a>.',
-                    'Snapshot: November 2, 2026. Street-map tiles require access to OpenStreetMap; tree data and area boundaries are embedded in this page.')
+                    'Street-map tiles require access to OpenStreetMap; tree data and area boundaries are embedded in this page.')
 licenses = '\n\n'.join((ROOT / 'vendor' / n).read_text(encoding='utf-8') for n in
                        ('leaflet-LICENSE.txt', 'leaflet-heat-LICENSE.txt', 'markercluster-LICENSE.txt'))
 html = html.replace('</body>', '<!-- Bundled library license notices:\n' + licenses.replace('--', '- -') + '\n-->\n</body>')
