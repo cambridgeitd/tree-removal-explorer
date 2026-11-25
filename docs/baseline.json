@@ -1,0 +1,32 @@
+{
+  "baseline_tag": "ui-baseline-2026-11-25",
+  "snapshot_date": "2026-11-02",
+  "last_interface_publication_date": "2026-11-03",
+  "description": "Existing UI and historical snapshot, before the proposed data-pipeline corrections. Artifacts remain in the local City OneDrive project, excluded from Git. Hashes identify exact file bytes.",
+  "artifacts": [
+    {
+      "path": "input/Private_view_of_Tree_Removal_permits_20261102.csv",
+      "bytes": 4600294,
+      "sha256": "43d95b7b6c07e23201d7b392f327d27c09a13b86963e73571530e40c84f65c38",
+      "stored_in_git": false
+    },
+    {
+      "path": "explorer/data/trees.json",
+      "bytes": 1997189,
+      "sha256": "c1c0f38b109ff798d437a66359797301c1476bb64be49786d525f98f5e5ffd8d",
+      "stored_in_git": false
+    },
+    {
+      "path": "explorer/posit-connect-cloud/_site/index.html",
+      "bytes": 3226988,
+      "sha256": "fc2ed530a321b659cc2744041adfcaffb7b996ef9877932eff42e44f94c14480",
+      "stored_in_git": false
+    },
+    {
+      "path": "backups/tree-explorer-baseline-2026-11-25.zip",
+      "bytes": 2776036,
+      "sha256": "48d62e5f92640be35be2a7ed2ab31503ad8916ea81fb83dec45ce88218290064",
+      "stored_in_git": false
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree removal explorer · Cambridge</title>
+  <meta name="description" content="Explore individually recorded Cambridge tree removals by species, diameter, location, year, neighborhood, and census area.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="vendor/MarkerCluster.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23213a7f'/%3E%3Cpath d='M20 6L8 25h9v9h6v-9h9z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#results-title">Skip to results</a>
+  <header class="site-header">
+    <div class="brand"><span>City of Cambridge · Public Works</span><h1>Tree removal explorer</h1></div>
+    <div class="header-actions"><span class="snapshot">November 2, 2026 snapshot</span><button id="about-button">About the data</button></div>
+  </header>
+  <section class="toolbar" aria-label="Filter trees">
+    <div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search an address, species, or permit…" aria-label="Search address, species, or permit"></div>
+    <label><span class="sr-only">Neighborhood</span><select id="neighborhood"><option value="">All neighborhoods</option></select></label>
+    <label><span class="sr-only">Period</span><select id="period"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option><option value="all">All dates</option><option value="custom">Custom dates</option></select></label>
+    <label><span class="sr-only">Year issued</span><select id="year"><option value="">All years</option></select></label>
+    <label class="category-control"><span class="sr-only">Removal category</span><select id="category"><option value="">All removal categories</option></select></label>
+    <button id="filters-button" class="secondary">More filters <span id="filter-badge"></span></button>
+    <button id="reset" class="text-button" hidden>Reset all</button>
+  </section>
+  <div id="chips" class="chips" hidden></div>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Tree results">
+      <section class="overview">
+        <div class="overview-title"><h2>The selected trees</h2><span id="scope">2019–2026</span></div>
+        <label class="record-scope">Show <select id="record-scope" aria-label="Record coverage"><option value="individual">Individual trees</option><option value="all">Include grouped records</option></select></label>
+        <div class="stats" aria-live="polite"><div><strong id="tree-count">—</strong><span id="tree-count-label">individual trees</span></div><div><strong id="permit-count">—</strong><span>associated permits</span></div></div>
+        <p id="coverage" class="coverage">Loading the local dataset…</p>
+      </section>
+      <section class="timeline-section" aria-labelledby="timeline-title">
+        <div class="section-heading"><h2 id="timeline-title">Trees by year</h2><button id="clear-year" class="text-button" hidden>All years</button></div>
+        <div id="timeline" class="timeline"></div>
+        <p class="small-muted">By permit issue year. Click to filter. 2026 is partial.</p>
+      </section>
+      <section class="results">
+        <div class="section-heading"><h2 id="results-title" tabindex="-1">Individual trees</h2><label class="sort-label"><span class="sr-only">Sort results</span><select id="sort"><option value="new">Newest first</option><option value="dbh">Largest diameter</option><option value="old">Oldest first</option></select></label></div>
+        <div id="cards" class="cards"><p class="loading">Loading trees…</p></div>
+        <button id="more" class="more" hidden>Show more trees</button>
+        <button id="export" class="export text-button">↓ Download matching tree records</button>
+      </section>
+    </aside>
+    <section class="map-panel" aria-label="Explore the map">
+      <div class="map-toolbar">
+        <div class="segmented" role="group" aria-label="Map view">
+          <button data-mode="points" aria-pressed="true"><span aria-hidden="true">⠿</span> Points</button>
+          <button data-mode="heat" aria-pressed="false"><span aria-hidden="true">◉</span> Heatmap</button>
+          <button data-mode="areas" aria-pressed="false"><span aria-hidden="true">▦</span> Areas</button>
+        </div>
+        <label id="geography-wrap" hidden><span class="sr-only">Area boundaries</span><select id="geography"><option value="neighborhoods">Neighborhoods</option><option value="tracts">Census tracts</option><option value="blockgroups">Census block groups</option><option value="blocks">Census blocks · smallest</option></select></label>
+        <label id="scale-wrap" hidden><span class="sr-only">Area scale</span><select id="scale"><option value="total">Total</option><option value="density">Per 100 acres</option></select></label>
+        <button id="fit" class="text-button fit">↗ Fit map</button>
+      </div>
+      <div class="map-canvas"><div id="map" aria-label="Map of Cambridge tree removals"></div><div id="map-empty" class="map-message" hidden>No mapped trees match these filters.</div><div id="tile-warning" class="tile-warning" hidden>Street map unavailable. Your data layers are still shown.</div><div id="legend" class="legend"></div></div>
+      <div class="map-caption"><p id="map-note">Points use permit locations, not surveyed tree positions.</p><span id="map-count"></span></div>
+    </section>
+  </main>
+  <dialog id="filters-dialog" aria-labelledby="filters-title">
+    <form method="dialog"><div class="dialog-head"><h2 id="filters-title">A little more detail</h2><button class="close" aria-label="Close filters">×</button></div></form>
+    <div class="filter-fields">
+      <label>Removal category<select id="category-more"><option value="">All removal categories</option></select></label>
+      <label>Special circumstances<select id="specialCircumstances"><option value="">All values</option><option>Yes</option><option>No</option><option>Not recorded</option></select></label>
+      <label>Reason for removal<select id="reason"><option value="">All reasons</option></select></label>
+      <label>Replacement tree<select id="replacementTree" aria-describedby="replacement-help"><option value="">All values</option><option>Yes</option><option>No</option><option>Not recorded</option></select></label>
+      <p id="replacement-help" class="small-muted">The permit’s “Replacement tree” Yes/No field, not the number of replacement trees to be planted. Missing answers remain “Not recorded.”</p>
+      <label>Reason description contains<input id="description" type="search" placeholder="Search the written description…"></label>
+      <label>Species<select id="species"><option value="">All species</option></select></label>
+      <label>Permit status<select id="status"><option value="">All statuses</option><option>Complete</option><option>Active</option></select></label>
+      <label>Minimum trunk diameter<select id="dbh"><option value="">Any diameter</option><option value="6">6 inches or more</option><option value="12">12 inches or more</option><option value="24">24 inches or more</option><option value="36">36 inches or more</option></select></label>
+      <div class="date-fields"><label>Issued from<input type="date" id="start"></label><label>Issued through<input type="date" id="end"></label></div>
+      <p id="date-error" class="error" hidden>The start date must be on or before the end date.</p>
+      <p class="small-muted">Dates filter permit issue dates. “Last 30 days” includes today and the preceding 29 days in Cambridge time. This is a November 2, 2026 data snapshot, not a live feed. Species and diameter filters select matching individual tree entries.</p>
+      <form method="dialog"><button class="primary">Show results</button></form>
+    </div>
+  </dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><form method="dialog" class="detail-close"><button class="close" aria-label="Close tree details">×</button></form><div id="detail"></div></dialog>
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+    <form method="dialog"><div class="dialog-head"><h2 id="about-title">About the data</h2><button class="close" aria-label="Close about the data">×</button></div></form>
+    <div class="about-content">
+      <p>This explorer uses the November 2, 2026 private tree removal permit export. It describes permit records, not a surveyed inventory or verified dates of tree removal.</p>
+      <h3>Is each CSV row one tree?</h3><p>No. The export joins removed trees and replacement trees to permits, repeating the same removed tree for each replacement tree. At 165 Brattle St, 26 removed trees × 66 replacement trees produce 1,716 CSV rows. Removed trees are identified by the combination of permit ID and <code>rem_rownumber</code>; replacement rows are counted separately.</p>
+      <h3>What is counted?</h3><p>The opening view shows individually recorded removed trees on permits issued in the last 30 days. Choose “All dates” to see all 990 individual entries: one card and one point per unique tree entry. All charts and area maps count trees. “Associated permits” is supporting context.</p><p>“Include grouped records” also includes 871 removals reported only as counts and permits with unknown counts. Grouped records stay labeled as groups; they are never expanded into invented individual trees. Their known counts contribute to totals and heatmap weights. Unknown counts contribute no numeric weight. Reported permit counts and itemized entries are reconciled using the larger count, not added together.</p>
+      <h3>Permit filters</h3><p>Special circumstances, reason for removal, replacement tree, and reason description are separate fields from the source permit. “Replacement tree” filters the permit’s Yes/No answer; it does not switch the map to newly planted trees. Blank answers are kept separate from “No.” These permit filters apply to every matching tree on that permit.</p>
+      <p id="source-summary"></p>
+      <h3>What do the points mean?</h3><p>Each circle is an individual tree entry positioned at its permit coordinates. Multiple trees can share a location. Click a cluster to zoom in; at maximum zoom it fans out so each tree can be selected. The fan is only a display aid, not surveyed tree positions. When grouped records are included, square markers identify them and cluster counts show known trees, with “+?” for unknown counts.</p>
+      <h3>Heatmap and shaded areas</h3><p>The heatmap shows relative concentration of the selected trees. Its appearance changes with zoom; use area totals for exact comparisons. Areas use official Cambridge neighborhoods and 2020 Census tracts, block groups, and blocks. Census blocks are the smallest option.</p>
+      <p>“Per 100 acres” divides the selected measure by area and multiplies by 100. Census areas use Census land area; neighborhoods use their full polygon area, including water. This is permit or recorded-removal density, not canopy loss or the percentage of existing trees removed. Colors group positive values into up to five quantile bands and rescale with filters; pale gray means zero. Areas with no land-area denominator are shown separately.</p>
+      <p>All dates refer to permit issue dates. Species and diameter filters exclude unknown values. Individual tree details become available in this export from 2023 onward; earlier years are not zero-removal years. The year chart shows all years under the other active filters. Permit context in tree details describes the whole permit.</p>
+      <h3>Sources</h3><p><code>Private_view_of_Tree_Removal_permits_20261102.csv</code></p><ul id="source-links"></ul>
+      <p class="small-muted">Separate local prototype. The original viewer is available <a href="../index.html">here</a>.</p>
+    </div>
+  </dialog>
+  <script src="vendor/leaflet.js"></script><script src="vendor/leaflet-heat.js"></script><script src="vendor/leaflet-markercluster.js"></script>
+  <script src="model.js"></script><script src="app.js"></script>
+</body>
+</html>

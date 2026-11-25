@@ -1,0 +1,3 @@
+# Needed only to rebuild the local snapshot and geographic assignments.
+shapely>=2,<3
+pyproj>=3,<4
