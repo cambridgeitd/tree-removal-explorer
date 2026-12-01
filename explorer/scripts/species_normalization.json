@@ -59,6 +59,7 @@
     "Callery Pear",
     "Carolina Hemlock",
     "Carolina Silverbell",
+    "Catalpa (unspecified)",
     "Cedar (unspecified)",
     "Cherry (unspecified)",
     "Cherry Plum",
@@ -68,6 +69,7 @@
     "Common Hackberry",
     "Common Hoptree",
     "Copper Beech",
+    "Cottonwood (unspecified)",
     "Crabapple",
     "Cryptomeria",
     "Dawn Redwood",
@@ -95,6 +97,7 @@
     "Goldenrain Tree",
     "Gray Birch",
     "Green Ash",
+    "Hackberry (unspecified)",
     "Hawthorn",
     "Hemlock (unspecified)",
     "Himalayan Birch",
@@ -145,6 +148,7 @@
     "Red Maple",
     "Red Mulberry",
     "Red Pine",
+    "Redbud (unspecified)",
     "River Birch",
     "Sargent Cherry",
     "Sassafras",
@@ -177,7 +181,8 @@
     "Willow Oak",
     "Yellowwood",
     "Yew",
-    "Yoshino Cherry"
+    "Yoshino Cherry",
+    "Zelkova (unspecified)"
   ],
   "aliases": {
     "Abies balsamea": "Balsam Fir",
@@ -212,7 +217,7 @@
     "Bradford Pear": "Callery Pear",
     "Canadian Hemlock": "Eastern Hemlock",
     "Canadien Hemlock": "Eastern Hemlock",
-    "Catalpa": "Northern Catalpa",
+    "Catalpa": "Catalpa (unspecified)",
     "Cedar": "Cedar (unspecified)",
     "Cercis canadensis": "Eastern Redbud",
     "Chamaecyparis obtusa": "Hinoki Cypress",
@@ -229,7 +234,7 @@
     "Cornus Kousa (Kousa Dogwood)": "Kousa Dogwood",
     "Cornus kousa - Kousa Dogwood": "Kousa Dogwood",
     "Cotinus obovatus": "American Smoketree",
-    "Cottonwood": "Eastern Cottonwood",
+    "Cottonwood": "Cottonwood (unspecified)",
     "Crab Apple": "Crabapple",
     "Crataegus phaenopyrum": "Washington Hawthorn",
     "Crimson King Norway maple": "Norway Maple",
@@ -252,7 +257,7 @@
     "Gingko": "Ginkgo",
     "Gleditsia triacanthos": "Honeylocust",
     "Grey Birch": "Gray Birch",
-    "Hackberry": "Common Hackberry",
+    "Hackberry": "Hackberry (unspecified)",
     "Hawthorne": "Hawthorn",
     "Hemlock": "Hemlock (unspecified)",
     "Holly": "Holly (unspecified)",
@@ -311,7 +316,7 @@
     "Pyrus": "Pear (unspecified)",
     "Red Cedar": "Eastern Redcedar",
     "Red Oak": "Northern Red Oak",
-    "Redbud": "Eastern Redbud",
+    "Redbud": "Redbud (unspecified)",
     "Robinia pseudoacacia": "Black Locust",
     "Robinia psuedoacacia": "Black Locust",
     "Spruce": "Spruce (unspecified)",
@@ -331,6 +336,6 @@
     "White": "Unknown",
     "White Pine": "Eastern White Pine",
     "Willow": "Willow (unspecified)",
-    "Zelkova": "Japanese Zelkova"
+    "Zelkova": "Zelkova (unspecified)"
   }
 }

@@ -96,18 +96,18 @@ const withPlanting=M.filter(D.permits,{records:'all',search:'1235874'});
 assert.equal(withPlanting.length,1);
 assert.ok(M.csv(withPlanting).includes('"Trumbull Barrett","Barrett Tree Service East","JR Landscaping"'));
 // Transparent species normalization regressions: canonical list, raw preservation, no tag/case noise.
-assert.equal(D.summary.distinct_species,155);
+assert.equal(D.summary.distinct_species,160);
 assert.equal(D.summary.distinct_species_raw,391);
 assert.equal(D.summary.normalized_species_rows,879);
 assert.deepEqual(D.summary.unmapped_species,[]);
 const itemizedTrees=D.permits.flatMap(p=>p.trees.filter(t=>t.itemized));
 assert.ok(itemizedTrees.every(t=>typeof t.species_raw==='string'&&t.species_raw.length>0));
 const distinctSpecies=[...new Set(itemizedTrees.map(t=>t.species))];
-assert.equal(distinctSpecies.length,155);
+assert.equal(distinctSpecies.length,160);
 assert.equal(new Set(distinctSpecies.map(s=>s.toLowerCase())).size,distinctSpecies.length);
 assert.ok(distinctSpecies.every(s=>!/^\d+\s*-|\d+\/\d+$|\(at\s+|^Tree\s+[A-Z],/i.test(s)));
 for(const typo of ['Japanese Mape','Gingko','Alegheny Serviceberry','Unkown','Tree Of Heaven','Mulberry Sp'])assert.ok(!distinctSpecies.includes(typo),typo);
-for(const [raw,expected] of [['1598 - Cornus florida - Flowering Dogwood','Flowering Dogwood'],['Japanese Mape','Japanese Maple'],['Adh','Ash (unspecified)'],['Bradford Pear','Callery Pear'],['Zelkova','Japanese Zelkova'],['Ash-Green Fraxinus pennsylvanica 1071/346','Green Ash']]){
+for(const [raw,expected] of [['1598 - Cornus florida - Flowering Dogwood','Flowering Dogwood'],['Japanese Mape','Japanese Maple'],['Adh','Ash (unspecified)'],['Bradford Pear','Callery Pear'],['Zelkova','Zelkova (unspecified)'],['Catalpa','Catalpa (unspecified)'],['Hackberry','Hackberry (unspecified)'],['Ash-Green Fraxinus pennsylvanica 1071/346','Green Ash']]){
   const match=itemizedTrees.find(t=>t.species_raw===raw);
   assert.ok(match,`missing raw species ${raw}`);
   assert.equal(match.species,expected,raw);
