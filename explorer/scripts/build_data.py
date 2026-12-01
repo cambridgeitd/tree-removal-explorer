@@ -70,6 +70,10 @@ def load_species_normalizer():
         lookup[kl] = v
     patterns = [(re.compile(p['pattern'], re.IGNORECASE), p['replace']) for p in cfg.get('cleanup_patterns', [])]
 
+    scientific_names = cfg.get('scientific_names', {})
+    bad_sci_keys = set(scientific_names) - canonical_set
+    assert not bad_sci_keys, f'Invalid scientific_names keys: {sorted(bad_sci_keys)}'
+
     def normalize(raw_value):
         raw = (raw_value or '').strip()
         if not raw:
@@ -85,7 +89,7 @@ def load_species_normalizer():
             return lookup[stripped.lower()], raw, True
         return stripped, raw, False
 
-    return normalize
+    return normalize, scientific_names
 
 def main():
     projected = Transformer.from_crs(4326, 26986, always_xy=True).transform
@@ -111,12 +115,13 @@ def main():
         geometry[key] = {'type': 'FeatureCollection', 'features': features}
         lookups[key] = (STRtree(polygons), polygons, features)
 
-    normalize_species = load_species_normalizer()
+    normalize_species, scientific_names = load_species_normalizer()
     rows = list(csv.DictReader(SOURCE.open(encoding='utf-8-sig', newline='')))
     grouped = defaultdict(list)
     for r in rows:
         grouped[r['id']].append(r)
     permits, conflicts, unmapped_species = [], [], set()
+    scientific_backfilled = 0
     for pid, group in grouped.items():
         r = group[0]
         items = {}
@@ -126,8 +131,12 @@ def main():
                 species, species_raw, mapped = normalize_species(x['rem_species'])
                 if not mapped:
                     unmapped_species.add(species_raw)
+                raw_scientific = clean_space(x['rem_scientific_name'])
+                scientific = scientific_names.get(species) or raw_scientific
+                if not raw_scientific and scientific:
+                    scientific_backfilled += 1
                 item = {'row': entry_id, 'species': species, 'species_raw': species_raw,
-                    'scientific': clean_space(x['rem_scientific_name']), 'dbh': number(x['rem_diameter']),
+                    'scientific': scientific, 'dbh': number(x['rem_diameter']),
                     'height': number(x['rem_height']), 'location': clean_html(x['rem_location']), 'count': 1, 'itemized': True}
                 if entry_id in items:
                     conflicts.append([pid, entry_id])
@@ -141,7 +150,7 @@ def main():
                 'itemized': False, 'scientific': ''})
         raw_category = r['reason_category']
         category = (raw_category.split('. ', 1)[-1] if raw_category else
-                    'Standard mitigation' if r['mitigation_plan'] or r['reason'] or r['special_circumstances'] == 'No' else 'Not recorded')
+                    'Mitigation' if r['mitigation_plan'] or r['reason'] or r['special_circumstances'] == 'No' else 'Not recorded')
         category = {'Provide a healthier tree canopy on your property': 'Healthier canopy',
                     'Tree poses a significant impact to an adjacent existing structure': 'Structure impact',
                     'Significant utility infrastructure project.': 'Utility infrastructure',
@@ -184,6 +193,7 @@ def main():
                'distinct_species': len({t['species'] for t in itemized_list}),
                'distinct_species_raw': len({t['species_raw'] for t in itemized_list if t['species_raw']}),
                'normalized_species_rows': sum(t['species_raw'] != t['species'] for t in itemized_list),
+               'scientific_backfilled_rows': scientific_backfilled,
                'unmapped_species': sorted(unmapped_species)}
     assert not conflicts, conflicts
     payload = {'source': SOURCE.name, 'snapshot': SNAPSHOT_DATE, 'sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),

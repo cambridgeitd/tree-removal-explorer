@@ -116,4 +116,16 @@ const bradfordSearch=M.entries(M.filter(D.permits,{search:'Bradford Pear'}));
 assert.equal(bradfordSearch.length,2);
 assert.ok(bradfordSearch.every(e=>e.tree.species==='Callery Pear'&&e.tree.species_raw==='Bradford Pear'));
 assert.ok(M.csv(M.filter(D.permits,{search:'Bradford Pear'})).includes('"Callery Pear","Bradford Pear"'));
-console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, transparent species normalization, and exported filter fields.');
+// Mitigation rename and scientific-name backfill/search parity regressions.
+assert.equal(M.filter(D.permits,{records:'all',category:'Mitigation'}).length,321);
+assert.equal(M.filter(D.permits,{records:'all',category:'Standard mitigation'}).length,0);
+assert.equal(M.entries(M.filter(D.permits,{search:'Tree of Heaven'})).length,69);
+assert.equal(M.entries(M.filter(D.permits,{search:'Ailanthus altissima'})).length,69);
+assert.equal(M.entries(M.filter(D.permits,{search:'Ailanthus'})).length,69);
+assert.ok(itemizedTrees.filter(t=>t.species==='Yoshino Cherry').every(t=>t.scientific==='Prunus x yedoensis'));
+assert.ok(itemizedTrees.filter(t=>t.species==='London Planetree').every(t=>t.scientific==='Platanus acerifolia'));
+assert.ok(itemizedTrees.filter(t=>t.species==='Arborvitae').every(t=>t.scientific==='Thuja spp.'));
+assert.ok(itemizedTrees.filter(t=>t.species==='Zelkova (unspecified)').every(t=>t.scientific==='Zelkova spp.'));
+assert.ok(itemizedTrees.filter(t=>t.species==='Cedar (unspecified)'||t.species==='Locust (unspecified)').every(t=>t.scientific===''));
+assert.ok(itemizedTrees.every(t=>!(t.scientific||'').includes('\ufffd')));
+console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, transparent species normalization, Mitigation label, scientific-name parity, and exported filter fields.');
