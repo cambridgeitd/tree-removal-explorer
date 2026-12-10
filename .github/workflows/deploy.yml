@@ -6,9 +6,9 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    # Weekly Monday fallback refresh (16:00 UTC = 11:00 AM EST / 12:00 PM EDT).
-    # Primary refreshes are triggered by the Socrata ETL via workflow_dispatch.
-    - cron: '0 16 * * 1'
+    # Weekly Monday refresh at 15:00 UTC (10:00 AM EST / 11:00 AM EDT),
+    # after the Monday 7:55 AM Milo-to-Socrata weekly ETL run.
+    - cron: '0 15 * * 1'
 
 permissions:
   contents: read

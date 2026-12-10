@@ -8,10 +8,9 @@ fresh on the GitHub Actions runner during each deployment.
 
 `.github/workflows/deploy.yml` runs on:
 
-- `workflow_dispatch` — triggered by the Cambridge Open Data Socrata ETL
-  (`odp-etl-py`) right after refreshing `i7gu-swta` or `vj95-me7d`, or manually
-  from the GitHub Actions tab.
-- `schedule` — weekly Monday fallback at 16:00 UTC (11:00 AM EST / 12:00 PM EDT).
+- `schedule` — weekly Monday mornings at 15:00 UTC (10:00 AM EST / 11:00 AM EDT),
+  after the Monday 7:55 AM Milo-to-Socrata weekly ETL run.
+- `workflow_dispatch` — manual refresh anytime from the GitHub Actions tab.
 - `push` to `main` — deploys UI or builder updates automatically.
 
 The build job:
