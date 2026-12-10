@@ -18,7 +18,7 @@
     if(responses.some(r=>!r.ok))throw new Error('Dataset could not be loaded');
     [data,geography]=await Promise.all(responses.map(r=>r.json()));
   } catch(error) {
-    $('cards').innerHTML='<div class="empty">The dataset could not load. Open this viewer through the local web server, then reload.</div>';
+    $('cards').innerHTML='<div class="empty">The dataset could not load. Please reload the page.</div>';
     $('coverage').textContent=error.message; return;
   }
   const unique = key => [...new Set(data.permits.map(p=>p[key]))].sort();

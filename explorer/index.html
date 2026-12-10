@@ -33,7 +33,7 @@
         <div class="overview-title"><h2>The selected trees</h2><span id="scope">2019–2026</span></div>
         <label class="record-scope">Show <select id="record-scope" aria-label="Record coverage"><option value="individual">Individual trees</option><option value="all">Include grouped records</option></select></label>
         <div class="stats" aria-live="polite"><div><strong id="tree-count">—</strong><span id="tree-count-label">individual trees</span></div><div><strong id="permit-count">—</strong><span>associated permits</span></div></div>
-        <p id="coverage" class="coverage">Loading the local dataset…</p>
+        <p id="coverage" class="coverage">Loading dataset…</p>
       </section>
       <section class="timeline-section" aria-labelledby="timeline-title">
         <div class="section-heading"><h2 id="timeline-title">Trees by year</h2><button id="clear-year" class="text-button" hidden>All years</button></div>
@@ -93,8 +93,7 @@
       <h3>Heatmap and shaded areas</h3><p>The heatmap shows relative concentration of the selected trees. Its appearance changes with zoom; use area totals for exact comparisons. Areas use official Cambridge neighborhoods and 2020 Census tracts, block groups, and blocks. Census blocks are the smallest option.</p>
       <p>“Per 100 acres” divides the selected measure by area and multiplies by 100. Census areas use Census land area; neighborhoods use their full polygon area, including water. This is permit or recorded-removal density, not canopy loss or the percentage of existing trees removed. Colors group positive values into up to five quantile bands and rescale with filters; pale gray means zero. Areas with no land-area denominator are shown separately.</p>
       <p>All dates refer to permit issue dates. Species and diameter filters exclude unknown values. Individual tree details begin in May 2021, spanning both the 2021–2023 free-text species era and the 2023–present dropdown species era; earlier years without itemized entries are not zero-removal years. Species names are standardized to a clean canonical list (fixing dropdown typos, survey-tag prefixes, Latin and synonym variants, and labeling genus-only entries as “(unspecified)”), while every verbatim permit entry is preserved in <code>species_raw</code>, shown in tree details when normalized, and included in the CSV download. The year chart shows all years under the other active filters. Permit context in tree details describes the whole permit.</p>
-      <h3>Sources</h3><p><a href="https://data.cambridgema.gov/d/i7gu-swta" target="_blank" rel="noopener">Cambridge Open Data: Tree Removal Permits (private dataset, i7gu-swta)</a></p><ul id="source-links"></ul>
-      <p class="small-muted">Separate local prototype. The original viewer is available <a href="../index.html">here</a>.</p>
+      <h3>Sources</h3><p><a href="https://data.cambridgema.gov/d/vj95-me7d" target="_blank" rel="noopener">Cambridge Open Data: Tree Removal Permits (vj95-me7d)</a> and itemized tree removal records from Cambridge Public Works (OpenGov).</p><ul id="source-links"></ul>
     </div>
   </dialog>
   <script src="vendor/leaflet.js"></script><script src="vendor/leaflet-heat.js"></script><script src="vendor/leaflet-markercluster.js"></script>

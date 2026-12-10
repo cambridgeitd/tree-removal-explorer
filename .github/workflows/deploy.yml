@@ -1,0 +1,79 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    # Weekly Monday fallback refresh (16:00 UTC = 11:00 AM EST / 12:00 PM EDT).
+    # Primary refreshes are triggered by the Socrata ETL via workflow_dispatch.
+    - cron: '0 16 * * 1'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build explorer dataset from Cambridge Open Data
+        env:
+          SOCRATA_USERNAME: ${{ secrets.SOCRATA_USERNAME }}
+          SOCRATA_PASSWORD: ${{ secrets.SOCRATA_PASSWORD }}
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+        run: python explorer/scripts/build_data.py --source socrata
+
+      - name: Verify explorer scripts and model invariants
+        run: |
+          node --check explorer/app.js
+          node --check explorer/model.js
+          node explorer/scripts/test_model.cjs
+
+      - name: Stage static GitHub Pages site
+        run: |
+          rm -rf _site
+          mkdir -p _site/data _site/vendor
+          cp explorer/index.html explorer/app.js explorer/model.js explorer/style.css _site/
+          cp -r explorer/vendor/. _site/vendor/
+          cp explorer/data/trees.json explorer/data/geography.json _site/data/
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

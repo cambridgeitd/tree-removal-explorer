@@ -3,6 +3,11 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/deploy.yml
 !/README.md
 !/AGENTS.md
 !/requirements.txt
