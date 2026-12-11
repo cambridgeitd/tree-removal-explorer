@@ -177,4 +177,20 @@ assert.ok(itemizedTrees.filter(t=>t.species==='Arborvitae').every(t=>t.scientifi
 assert.ok(itemizedTrees.filter(t=>t.species==='Zelkova (unspecified)').every(t=>t.scientific==='Zelkova spp.'));
 assert.ok(itemizedTrees.filter(t=>t.species==='Cedar (unspecified)'||t.species==='Locust (unspecified)').every(t=>t.scientific===''));
 assert.ok(itemizedTrees.every(t=>!(t.scientific||'').includes('\ufffd')));
-console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, transparent species normalization, Mitigation label, scientific-name parity, and exported filter fields.');
+// GA4 tag regression: approved stream loads once and strips query/fragment from location and referrer.
+const vm=require('node:vm');
+const indexHtml=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+assert.equal((indexHtml.match(/googletagmanager\.com\/gtag\/js/g)||[]).length,1);
+assert.match(indexHtml,/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-81F2NCLW2S"><\/script>/);
+const gaSnippet=indexHtml.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+for(const url of ['https://cambridgeitd.github.io/tree-removal-explorer/?q=private#frag','https://tree-removal-explorer.data.cambridgema.gov/?q=private#frag']){
+  const ctx={location:new URL(url),document:{referrer:'https://example.org/page?secret=1#hash'}};
+  ctx.window=ctx;
+  vm.createContext(ctx);
+  vm.runInContext(gaSnippet,ctx);
+  const queued=JSON.parse(JSON.stringify(ctx.dataLayer.map(entry=>Array.from(entry))));
+  assert.equal(queued.length,2);
+  assert.equal(queued[0][0],'js');
+  assert.deepEqual(queued[1],['config','G-81F2NCLW2S',{page_location:new URL(url).origin+new URL(url).pathname,page_referrer:'https://example.org/page'}]);
+}
+console.log('PASS: source-field counts, blank vs No, combined permit filters, inclusive last-30-day range, Cambridge timezone/leap day, transparent species normalization, Mitigation label, scientific-name parity, exported filter fields, and GA4 tag.');
