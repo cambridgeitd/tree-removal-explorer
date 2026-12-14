@@ -8,8 +8,8 @@ fresh on the GitHub Actions runner during each deployment.
 
 `.github/workflows/deploy.yml` runs on:
 
-- `schedule` — weekly Monday mornings at 15:00 UTC (10:00 AM EST / 11:00 AM EDT),
-  after the Monday 7:55 AM Milo-to-Socrata weekly ETL run.
+- `schedule` — weekly Monday mornings at 15:23 UTC (10:23 AM EST / 11:23 AM EDT),
+  off the top-of-the-hour UTC peak, after the Monday 7:55 AM Milo-to-Socrata weekly ETL run.
 - `workflow_dispatch` — manual refresh anytime from the GitHub Actions tab.
 - `push` to `main` — deploys UI or builder updates automatically.
 
